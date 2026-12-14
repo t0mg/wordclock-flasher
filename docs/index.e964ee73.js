@@ -3649,6 +3649,8 @@ $382e02c9bbd5d50b$var$programButton.onclick = async ()=>{
             address: 0
         }
     ];
+    const flashTarget = /nodo/i.test(selectedFileUrl) ? "nodo" : "esp32";
+    const flashVersion = (selectedFileUrl.match(/firmware_([0-9.]+)/i) || [])[1] || "";
     try {
         const flashOptions = {
             fileArray: fileArray,
@@ -3661,9 +3663,11 @@ $382e02c9bbd5d50b$var$programButton.onclick = async ()=>{
             calculateMD5Hash: (image)=>CryptoJS.MD5(CryptoJS.enc.Latin1.parse(image))
         };
         await $382e02c9bbd5d50b$var$esploader.writeFlash(flashOptions);
+        if (window.t0mgPages) window.t0mgPages.send("flash_complete", flashTarget, "serial", flashVersion);
         $382e02c9bbd5d50b$var$disconnect();
         alert("Flashing successful, disconnecting.");
     } catch (e) {
+        if (window.t0mgPages) window.t0mgPages.send("flash_error", flashTarget, "serial", flashVersion);
         console.error(e);
         $382e02c9bbd5d50b$var$term.writeln(`Error: ${e.message}`);
         if (!$382e02c9bbd5d50b$var$advanced.checked) alert("Flashing failed.\n\n" + e.message);

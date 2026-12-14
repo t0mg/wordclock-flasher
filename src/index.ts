@@ -241,6 +241,9 @@ programButton.onclick = async () => {
 
   const fileArray = [{ data: fileData, address: 0 }];
 
+  const flashTarget = /nodo/i.test(selectedFileUrl) ? 'nodo' : 'esp32';
+  const flashVersion = (selectedFileUrl.match(/firmware_([0-9.]+)/i) || [])[1] || '';
+
   try {
     const flashOptions: FlashOptions = {
       fileArray: fileArray,
@@ -253,9 +256,11 @@ programButton.onclick = async () => {
       calculateMD5Hash: (image) => CryptoJS.MD5(CryptoJS.enc.Latin1.parse(image)),
     } as FlashOptions;
     await esploader.writeFlash(flashOptions);
+    (window as any).t0mgPages?.send('flash_complete', flashTarget, 'serial', flashVersion);
     disconnect();
     alert("Flashing successful, disconnecting.");
   } catch (e) {
+    (window as any).t0mgPages?.send('flash_error', flashTarget, 'serial', flashVersion);
     console.error(e);
     term.writeln(`Error: ${e.message}`);
     if (!advanced.checked) {
